@@ -1,0 +1,203 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(DigitalProductsApp());
+
+class DigitalProductsApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Digital Products Store',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: CategoriesScreen(),
+    );
+  }
+}
+
+class Product {
+  final String id;
+  final String title;
+  final String description;
+  final double price;
+
+  Product({
+    required this.id,
+    required this.title,
+    required this.description,
+    required this.price,
+  });
+}
+
+class Category {
+  final String id;
+  final String title;
+  final List<Product> products;
+
+  Category({
+    required this.id,
+    required this.title,
+    required this.products,
+  });
+}
+
+final categories = [
+  Category(
+    id: 'templates',
+    title: 'Templates',
+    products: [
+      Product(
+        id: 'template1',
+        title: 'Business Card Template',
+        description: 'A modern business card template, fully editable.',
+        price: 9.99,
+      ),
+      Product(
+        id: 'template2',
+        title: 'Website Template',
+        description: 'Responsive website template for portfolios.',
+        price: 19.99,
+      ),
+    ],
+  ),
+  Category(
+    id: 'graphics',
+    title: 'Graphics',
+    products: [
+      Product(
+        id: 'graphic1',
+        title: 'Logo Pack',
+        description: 'A pack of 10 minimalist logo designs.',
+        price: 14.99,
+      ),
+      Product(
+        id: 'graphic2',
+        title: 'Icon Set',
+        description: '100 icons in various styles and sizes.',
+        price: 11.99,
+      ),
+    ],
+  ),
+  Category(
+    id: 'music',
+    title: 'Music',
+    products: [
+      Product(
+        id: 'music1',
+        title: 'Background Music Pack',
+        description: '5 royalty-free background music tracks.',
+        price: 24.99,
+      ),
+      Product(
+        id: 'music2',
+        title: 'Sound Effects',
+        description: 'Collection of 50 different sound effects.',
+        price: 12.99,
+      ),
+    ],
+  ),
+];
+
+
+class CategoriesScreen extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Digital Products Store'),
+      ),
+      body: ListView.builder(
+        itemCount: categories.length,
+        itemBuilder: (ctx, i) {
+          final cat = categories[i];
+          return ListTile(
+            title: Text(cat.title),
+            trailing: Icon(Icons.arrow_forward),
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => ProductsScreen(category: cat),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+
+class ProductsScreen extends StatelessWidget {
+  final Category category;
+
+  ProductsScreen({required this.category});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(category.title),
+      ),
+      body: ListView.builder(
+        itemCount: category.products.length,
+        itemBuilder: (ctx, i) {
+          final product = category.products[i];
+          return ProductCard(product: product);
+        },
+      ),
+    );
+  }
+}
+
+class ProductCard extends StatelessWidget {
+  final Product product;
+
+  ProductCard({required this.product});
+
+  void _buyProduct(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('Purchase'),
+        content: Text('Do you want to purchase "${product.title}" for \$${product.price}?'),
+        actions: [
+          TextButton(
+            child: Text('Cancel'),
+            onPressed: () => Navigator.of(ctx).pop(),
+          ),
+          ElevatedButton(
+            child: Text('Buy'),
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Purchased "${product.title}"')),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: EdgeInsets.all(10),
+      child: ListTile(
+        title: Text(product.title),
+        subtitle: Text(product.description),
+        trailing: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text('\$${product.price.toStringAsFixed(2)}'),
+            SizedBox(height: 5),
+            ElevatedButton(
+              onPressed: () => _buyProduct(context),
+              child: Text('Buy'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
